@@ -1,0 +1,1149 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Budget Tracker - Smart Financial Management</title>
+    <link rel="stylesheet" href="styles.css">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+</head>
+<body>
+    <div class="app-wrapper">
+        <!-- Sidebar Navigation -->
+        <aside class="sidebar">
+            <div class="sidebar-header">
+                <div class="logo">
+                    <i class="fas fa-wallet"></i>
+                    <span>Budget Tracker</span>
+                </div>
+            </div>
+            <nav class="sidebar-nav">
+                <button class="nav-item active" data-tab="dashboard">
+                    <i class="fas fa-chart-pie"></i>
+                    <span>Dashboard</span>
+                </button>
+                <button class="nav-item" data-tab="transactions">
+                    <i class="fas fa-exchange-alt"></i>
+                    <span>Transactions</span>
+                </button>
+                <button class="nav-item" data-tab="add">
+                    <i class="fas fa-plus-circle"></i>
+                    <span>Add New</span>
+                </button>
+                <button class="nav-item" data-tab="analytics">
+                    <i class="fas fa-chart-line"></i>
+                    <span>Analytics</span>
+                </button>
+                <button class="nav-item" data-tab="categories">
+                    <i class="fas fa-tags"></i>
+                    <span>Categories</span>
+                </button>
+                <button class="nav-item" data-tab="automation">
+                    <i class="fas fa-robot"></i>
+                    <span>Automation</span>
+                </button>
+            </nav>
+            <div class="sidebar-footer">
+                <button class="export-btn" onclick="app.exportData()">
+                    <i class="fas fa-download"></i>
+                    <span>Export to Excel</span>
+                </button>
+            </div>
+        </aside>
+
+        <!-- Main Content -->
+        <main class="main-content">
+            <!-- Dashboard Tab -->
+            <section id="dashboard" class="tab-content active">
+                <div class="page-header">
+                    <div>
+                        <h1>Dashboard</h1>
+                        <p class="page-subtitle">Your financial overview</p>
+                    </div>
+                    <div style="display: flex; gap: 1rem; align-items: center;">
+                        <div class="custom-select" id="dashboard-period-select">
+                            <div class="custom-select-trigger">
+                                <span class="custom-select-value">Monthly</span>
+                                <i class="fas fa-chevron-down"></i>
+                            </div>
+                            <div class="custom-select-options">
+                                <div class="custom-select-option" data-value="daily">Daily</div>
+                                <div class="custom-select-option" data-value="weekly">Weekly</div>
+                                <div class="custom-select-option selected" data-value="monthly">Monthly</div>
+                                <div class="custom-select-option" data-value="yearly">Yearly</div>
+                                <div class="custom-select-option" data-value="custom">Custom Range</div>
+                            </div>
+                        </div>
+                        <input type="hidden" id="dashboard-period" value="monthly">
+                        <div id="period-navigation" style="display: flex; gap: 0.5rem; align-items: center;">
+                            <button class="btn-secondary btn-sm" onclick="app.navigatePeriod(-1)">
+                                <i class="fas fa-chevron-left"></i>
+                            </button>
+                            <span id="period-label" style="min-width: 150px; text-align: center; font-weight: 500;"></span>
+                            <button class="btn-secondary btn-sm" onclick="app.navigatePeriod(1)">
+                                <i class="fas fa-chevron-right"></i>
+                            </button>
+                        </div>
+                        <div id="custom-date-range" style="display: none; gap: 0.5rem; align-items: center;">
+                            <div class="custom-date-input" id="custom-start-date-picker">
+                                <input type="text" id="custom-start-date-display" readonly placeholder="Start date">
+                                <i class="fas fa-calendar-alt"></i>
+                                <input type="hidden" id="custom-start-date">
+                                <div class="custom-calendar" id="custom-start-calendar">
+                                    <div class="calendar-header">
+                                        <h3 id="custom-start-month-year">May 2026</h3>
+                                        <button type="button" class="calendar-nav-btn" id="custom-start-prev-month">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M19 12H5M12 19l-7-7 7-7"/>
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="calendar-nav-btn" id="custom-start-next-month">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M5 12h14M12 5l7 7-7 7"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="calendar-weekdays">
+                                        <div class="calendar-weekday">Su</div>
+                                        <div class="calendar-weekday">Mo</div>
+                                        <div class="calendar-weekday">Tu</div>
+                                        <div class="calendar-weekday">We</div>
+                                        <div class="calendar-weekday">Th</div>
+                                        <div class="calendar-weekday">Fr</div>
+                                        <div class="calendar-weekday">Sa</div>
+                                    </div>
+                                    <div class="calendar-days" id="custom-start-calendar-days"></div>
+                                    <div class="calendar-footer">
+                                        <button type="button" id="custom-start-calendar-clear">Clear</button>
+                                        <button type="button" id="custom-start-calendar-today">Today</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <span>to</span>
+                            <div class="custom-date-input" id="custom-end-date-picker">
+                                <input type="text" id="custom-end-date-display" readonly placeholder="End date">
+                                <i class="fas fa-calendar-alt"></i>
+                                <input type="hidden" id="custom-end-date">
+                                <div class="custom-calendar" id="custom-end-calendar">
+                                    <div class="calendar-header">
+                                        <h3 id="custom-end-month-year">May 2026</h3>
+                                        <button type="button" class="calendar-nav-btn" id="custom-end-prev-month">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M19 12H5M12 19l-7-7 7-7"/>
+                                            </svg>
+                                        </button>
+                                        <button type="button" class="calendar-nav-btn" id="custom-end-next-month">
+                                            <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                <path d="M5 12h14M12 5l7 7-7 7"/>
+                                            </svg>
+                                        </button>
+                                    </div>
+                                    <div class="calendar-weekdays">
+                                        <div class="calendar-weekday">Su</div>
+                                        <div class="calendar-weekday">Mo</div>
+                                        <div class="calendar-weekday">Tu</div>
+                                        <div class="calendar-weekday">We</div>
+                                        <div class="calendar-weekday">Th</div>
+                                        <div class="calendar-weekday">Fr</div>
+                                        <div class="calendar-weekday">Sa</div>
+                                    </div>
+                                    <div class="calendar-days" id="custom-end-calendar-days"></div>
+                                    <div class="calendar-footer">
+                                        <button type="button" id="custom-end-calendar-clear">Clear</button>
+                                        <button type="button" id="custom-end-calendar-today">Today</button>
+                                    </div>
+                                </div>
+                            </div>
+                            <button class="btn-secondary btn-sm" onclick="app.applyCustomRange()">Apply</button>
+                        </div>
+                        <button class="btn-primary" onclick="app.switchTab('add')">
+                            <i class="fas fa-plus"></i> Add Transaction
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Balance Cards -->
+                <div class="balance-cards">
+                    <div class="balance-card income">
+                        <div class="balance-header">
+                            <span class="balance-label">Total Income</span>
+                            <div class="balance-icon">
+                                <i class="fas fa-arrow-circle-up"></i>
+                            </div>
+                        </div>
+                        <div class="balance-amount" id="total-income">$0.00</div>
+                        <div class="balance-footer">
+                            <span id="income-count">0 transactions</span>
+                        </div>
+                    </div>
+
+                    <div class="balance-card expense">
+                        <div class="balance-header">
+                            <span class="balance-label">Total Expenses</span>
+                            <div class="balance-icon">
+                                <i class="fas fa-arrow-circle-down"></i>
+                            </div>
+                        </div>
+                        <div class="balance-amount" id="total-expenses">$0.00</div>
+                        <div class="balance-footer">
+                            <span id="expense-count">0 transactions</span>
+                        </div>
+                    </div>
+
+                    <div class="balance-card net">
+                        <div class="balance-header">
+                            <span class="balance-label">Net Balance</span>
+                            <div class="balance-icon">
+                                <i class="fas fa-wallet"></i>
+                            </div>
+                        </div>
+                        <div class="balance-amount" id="net-balance">$0.00</div>
+                        <div class="balance-footer">
+                            <span id="balance-status">All time</span>
+                        </div>
+                    </div>
+                </div>
+
+                <!-- Monthly Overview -->
+                <div class="dashboard-grid">
+                    <div class="card monthly-overview">
+                        <div class="card-header">
+                            <h3>This Month</h3>
+                            <button class="btn-text" onclick="app.showBudgetModal()">
+                                <i class="fas fa-cog"></i> Set Budget
+                            </button>
+                        </div>
+                        <div class="monthly-stats">
+                            <div class="stat-item">
+                                <span class="stat-label">Income</span>
+                                <span class="stat-value positive" id="month-income">$0.00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Expenses</span>
+                                <span class="stat-value negative" id="month-expenses">$0.00</span>
+                            </div>
+                            <div class="stat-item">
+                                <span class="stat-label">Net</span>
+                                <span class="stat-value" id="month-net">$0.00</span>
+                            </div>
+                        </div>
+                        <div class="budget-progress-container">
+                            <div class="budget-progress-header">
+                                <span>Budget Progress</span>
+                                <span id="budget-percentage">0%</span>
+                            </div>
+                            <div class="budget-progress-bar">
+                                <div class="budget-progress-fill" id="budget-fill"></div>
+                            </div>
+                            <div class="budget-progress-footer">
+                                <span id="budget-spent">$0</span>
+                                <span id="budget-limit">of $0</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="card">
+                        <div class="card-header">
+                            <h3>Top Categories</h3>
+                        </div>
+                        <div class="top-categories" id="top-categories"></div>
+                    </div>
+                </div>
+
+                <!-- Recent Transactions -->
+                <div class="card">
+                    <div class="card-header">
+                        <h3>Recent Transactions</h3>
+                        <button class="btn-text" onclick="app.switchTab('transactions')">
+                            View All <i class="fas fa-arrow-right"></i>
+                        </button>
+                    </div>
+                    <div class="transactions-list" id="recent-list"></div>
+                </div>
+            </section>
+
+            <!-- Transactions Tab -->
+            <section id="transactions" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h1>Transactions</h1>
+                        <p class="page-subtitle">All your financial activity</p>
+                    </div>
+                </div>
+
+                <div class="card">
+                    <div style="display: flex; gap: 0.75rem; margin-bottom: 1rem;">
+                        <button class="btn-secondary" id="select-transactions-btn" onclick="app.toggleTransactionSelectMode()">
+                            <i class="fas fa-check-square"></i> Select
+                        </button>
+                        <button class="btn-danger-outline" id="delete-selected-transactions-btn" onclick="app.deleteSelectedTransactions()" disabled style="display: none;">
+                            <i class="fas fa-trash-alt"></i> Delete <span id="selected-transactions-count-text"></span>
+                        </button>
+                    </div>
+
+                    <!-- Custom Filters -->
+                    <div class="custom-filters">
+                        <!-- Type Filter -->
+                        <div class="filter-section">
+                            <label class="filter-label">Type</label>
+                            <div class="filter-chips" id="type-filter-chips">
+                                <button class="filter-chip active" data-value="all" onclick="app.setTypeFilter('all')">
+                                    <i class="fas fa-list"></i>
+                                    <span>All</span>
+                                </button>
+                                <button class="filter-chip" data-value="income" onclick="app.setTypeFilter('income')">
+                                    <i class="fas fa-arrow-circle-up" style="color: var(--success);"></i>
+                                    <span>Income</span>
+                                </button>
+                                <button class="filter-chip" data-value="expense" onclick="app.setTypeFilter('expense')">
+                                    <i class="fas fa-arrow-circle-down" style="color: var(--danger);"></i>
+                                    <span>Expense</span>
+                                </button>
+                            </div>
+                        </div>
+
+                        <!-- Category Filter -->
+                        <div class="filter-section">
+                            <label class="filter-label">Category</label>
+                            <div class="filter-chips-scroll">
+                                <div class="filter-chips" id="category-filter-chips">
+                                    <button class="filter-chip active" data-value="all" onclick="app.setCategoryFilter('all')">
+                                        <i class="fas fa-th"></i>
+                                        <span>All Categories</span>
+                                    </button>
+                                    <!-- Categories will be populated here -->
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Period Filter -->
+                        <div class="filter-section">
+                            <label class="filter-label">Period</label>
+                            <div style="display: flex; align-items: center; gap: 0.5rem; flex-wrap: wrap;">
+                                <div style="display: flex; align-items: center; gap: 0.5rem;">
+                                    <button class="btn-secondary btn-sm" onclick="app.navigateTransactionsPeriod(-1)" title="Previous period">
+                                        <i class="fas fa-chevron-left"></i>
+                                    </button>
+                                    <div class="custom-select" id="transactions-period-select" style="min-width: 150px;">
+                                        <div class="custom-select-trigger">
+                                            <span class="custom-select-value">Monthly</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="custom-select-options">
+                                            <div class="custom-select-option" data-value="all">All Time</div>
+                                            <div class="custom-select-option" data-value="daily">Daily</div>
+                                            <div class="custom-select-option" data-value="weekly">Weekly</div>
+                                            <div class="custom-select-option selected" data-value="monthly">Monthly</div>
+                                            <div class="custom-select-option" data-value="yearly">Yearly</div>
+                                            <div class="custom-select-option" data-value="custom">Custom Range</div>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="transactions-period" value="monthly">
+                                    <button class="btn-secondary btn-sm" onclick="app.navigateTransactionsPeriod(1)" title="Next period">
+                                        <i class="fas fa-chevron-right"></i>
+                                    </button>
+                                    <span id="transactions-period-label" style="margin-left: 0.5rem; font-weight: 600; color: var(--text-primary); white-space: nowrap;"></span>
+                                </div>
+                                <div id="transactions-custom-date-range" style="display: none; gap: 0.5rem; align-items: center;">
+                                    <div class="custom-date-input" id="transactions-custom-start-date-picker">
+                                        <input type="text" id="transactions-custom-start-date-display" readonly placeholder="Start date">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <input type="hidden" id="transactions-custom-start-date">
+                                        <div class="custom-calendar" id="transactions-custom-start-calendar">
+                                            <div class="calendar-header">
+                                                <h3 id="transactions-custom-start-month-year">May 2026</h3>
+                                                <button type="button" class="calendar-nav-btn" id="transactions-custom-start-prev-month">
+                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                                                    </svg>
+                                                </button>
+                                                <button type="button" class="calendar-nav-btn" id="transactions-custom-start-next-month">
+                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            <div class="calendar-weekdays">
+                                                <div class="calendar-weekday">Su</div>
+                                                <div class="calendar-weekday">Mo</div>
+                                                <div class="calendar-weekday">Tu</div>
+                                                <div class="calendar-weekday">We</div>
+                                                <div class="calendar-weekday">Th</div>
+                                                <div class="calendar-weekday">Fr</div>
+                                                <div class="calendar-weekday">Sa</div>
+                                            </div>
+                                            <div class="calendar-days" id="transactions-custom-start-calendar-days"></div>
+                                            <div class="calendar-footer">
+                                                <button type="button" id="transactions-custom-start-calendar-clear">Clear</button>
+                                                <button type="button" id="transactions-custom-start-calendar-today">Today</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                    <span>to</span>
+                                    <div class="custom-date-input" id="transactions-custom-end-date-picker">
+                                        <input type="text" id="transactions-custom-end-date-display" readonly placeholder="End date">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <input type="hidden" id="transactions-custom-end-date">
+                                        <div class="custom-calendar" id="transactions-custom-end-calendar">
+                                            <div class="calendar-header">
+                                                <h3 id="transactions-custom-end-month-year">May 2026</h3>
+                                                <button type="button" class="calendar-nav-btn" id="transactions-custom-end-prev-month">
+                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                                                    </svg>
+                                                </button>
+                                                <button type="button" class="calendar-nav-btn" id="transactions-custom-end-next-month">
+                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            <div class="calendar-weekdays">
+                                                <div class="calendar-weekday">Su</div>
+                                                <div class="calendar-weekday">Mo</div>
+                                                <div class="calendar-weekday">Tu</div>
+                                                <div class="calendar-weekday">We</div>
+                                                <div class="calendar-weekday">Th</div>
+                                                <div class="calendar-weekday">Fr</div>
+                                                <div class="calendar-weekday">Sa</div>
+                                            </div>
+                                            <div class="calendar-days" id="transactions-custom-end-calendar-days"></div>
+                                            <div class="calendar-footer">
+                                                <button type="button" id="transactions-custom-end-calendar-clear">Clear</button>
+                                                <button type="button" id="transactions-custom-end-calendar-today">Today</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+                    </div>
+
+                    <div class="transactions-list" id="transaction-list"></div>
+                </div>
+            </section>
+
+            <!-- Add Transaction Tab -->
+            <section id="add" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h1>Add Transaction</h1>
+                        <p class="page-subtitle">Record your income or expense</p>
+                    </div>
+                </div>
+
+                <div class="form-card">
+                    <div class="transaction-type-selector">
+                        <button type="button" class="type-btn active" data-type="expense">
+                            <i class="fas fa-arrow-circle-down"></i>
+                            <span>Expense</span>
+                        </button>
+                        <button type="button" class="type-btn" data-type="income">
+                            <i class="fas fa-arrow-circle-up"></i>
+                            <span>Income</span>
+                        </button>
+                    </div>
+
+                    <form id="transaction-form">
+                        <input type="hidden" id="transaction-type" value="expense">
+
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="amount">Amount</label>
+                                <div class="input-with-icon">
+                                    <span class="input-icon">$</span>
+                                    <input type="number" id="amount" step="0.01" min="0" required placeholder="0.00">
+                                </div>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group full-width">
+                                <label for="category">Category</label>
+                                <div class="custom-select" id="category-select">
+                                    <div class="custom-select-trigger">
+                                        <span class="custom-select-placeholder">Select category</span>
+                                        <i class="fas fa-chevron-down"></i>
+                                    </div>
+                                    <div class="custom-select-options" id="category-options">
+                                        <!-- Options will be populated here -->
+                                    </div>
+                                </div>
+                                <input type="hidden" id="category" required>
+                            </div>
+                        </div>
+
+                        <div class="form-row">
+                            <div class="form-group">
+                                <label for="date">Date</label>
+                                <div class="custom-date-input" id="date-picker">
+                                    <input type="text" id="date-display" readonly placeholder="Select date">
+                                    <i class="fas fa-calendar-alt"></i>
+                                    <input type="hidden" id="date" required>
+                                    <div class="custom-calendar" id="custom-calendar">
+                                        <div class="calendar-header">
+                                            <h3 id="calendar-month-year">May 2026</h3>
+                                            <button type="button" class="calendar-nav-btn" id="prev-month">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M19 12H5M12 19l-7-7 7-7"/>
+                                                </svg>
+                                            </button>
+                                            <button type="button" class="calendar-nav-btn" id="next-month">
+                                                <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                    <path d="M5 12h14M12 5l7 7-7 7"/>
+                                                </svg>
+                                            </button>
+                                        </div>
+                                        <div class="calendar-weekdays">
+                                            <div class="calendar-weekday">Su</div>
+                                            <div class="calendar-weekday">Mo</div>
+                                            <div class="calendar-weekday">Tu</div>
+                                            <div class="calendar-weekday">We</div>
+                                            <div class="calendar-weekday">Th</div>
+                                            <div class="calendar-weekday">Fr</div>
+                                            <div class="calendar-weekday">Sa</div>
+                                        </div>
+                                        <div class="calendar-days" id="calendar-days"></div>
+                                        <div class="calendar-footer">
+                                            <button type="button" id="calendar-clear">Clear</button>
+                                            <button type="button" id="calendar-today">Today</button>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                            <div class="form-group">
+                                <label for="description">Description</label>
+                                <input type="text" id="description" placeholder="What was this for?">
+                            </div>
+                        </div>
+
+                        <div class="form-options">
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="recurring">
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-text">
+                                    <i class="fas fa-repeat"></i> Recurring transaction
+                                </span>
+                            </label>
+                            <label class="checkbox-label">
+                                <input type="checkbox" id="save-template">
+                                <span class="checkbox-custom"></span>
+                                <span class="checkbox-text">
+                                    <i class="fas fa-bookmark"></i> Save as template
+                                </span>
+                            </label>
+                        </div>
+
+                        <div id="recurring-options" class="recurring-options" style="display: none;">
+                            <div class="form-row">
+                                <div class="form-group">
+                                    <label for="recurring-frequency">Frequency</label>
+                                    <div class="custom-select" id="recurring-frequency-select">
+                                        <div class="custom-select-trigger">
+                                            <span class="custom-select-value">Monthly</span>
+                                            <i class="fas fa-chevron-down"></i>
+                                        </div>
+                                        <div class="custom-select-options">
+                                            <div class="custom-select-option" data-value="daily">Daily</div>
+                                            <div class="custom-select-option" data-value="weekly">Weekly</div>
+                                            <div class="custom-select-option" data-value="biweekly">Bi-weekly</div>
+                                            <div class="custom-select-option selected" data-value="monthly">Monthly</div>
+                                            <div class="custom-select-option" data-value="yearly">Yearly</div>
+                                        </div>
+                                    </div>
+                                    <input type="hidden" id="recurring-frequency" value="monthly">
+                                </div>
+                                <div class="form-group">
+                                    <label for="recurring-end">End Date (Optional)</label>
+                                    <div class="custom-date-input" id="recurring-end-picker">
+                                        <input type="text" id="recurring-end-display" readonly placeholder="Select end date">
+                                        <i class="fas fa-calendar-alt"></i>
+                                        <input type="hidden" id="recurring-end">
+                                        <div class="custom-calendar" id="recurring-end-calendar">
+                                            <div class="calendar-header">
+                                                <h3 id="recurring-end-month-year">May 2026</h3>
+                                                <button type="button" class="calendar-nav-btn" id="recurring-end-prev-month">
+                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                                                    </svg>
+                                                </button>
+                                                <button type="button" class="calendar-nav-btn" id="recurring-end-next-month">
+                                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                                    </svg>
+                                                </button>
+                                            </div>
+                                            <div class="calendar-weekdays">
+                                                <div class="calendar-weekday">Su</div>
+                                                <div class="calendar-weekday">Mo</div>
+                                                <div class="calendar-weekday">Tu</div>
+                                                <div class="calendar-weekday">We</div>
+                                                <div class="calendar-weekday">Th</div>
+                                                <div class="calendar-weekday">Fr</div>
+                                                <div class="calendar-weekday">Sa</div>
+                                            </div>
+                                            <div class="calendar-days" id="recurring-end-calendar-days"></div>
+                                            <div class="calendar-footer">
+                                                <button type="button" id="recurring-end-calendar-clear">Clear</button>
+                                                <button type="button" id="recurring-end-calendar-today">Today</button>
+                                            </div>
+                                        </div>
+                                    </div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <button type="submit" class="btn-submit">
+                            <i class="fas fa-check"></i>
+                            <span id="submit-text">Add Expense</span>
+                        </button>
+                    </form>
+
+                    <!-- Transaction Templates -->
+                    <div class="templates-section" id="templates-section" style="display: none;">
+                        <h3 class="templates-title">
+                            <i class="fas fa-bookmark"></i> Quick Templates
+                        </h3>
+                        <div class="templates-grid" id="templates-grid"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Analytics Tab -->
+            <section id="analytics" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h1>Analytics</h1>
+                        <p class="page-subtitle">Insights into your spending</p>
+                    </div>
+                    <div class="custom-select filter-select" id="analytics-period-select">
+                        <div class="custom-select-trigger">
+                            <span class="custom-select-value">This Month</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="custom-select-options">
+                            <div class="custom-select-option selected" data-value="month">This Month</div>
+                            <div class="custom-select-option" data-value="quarter">Last 3 Months</div>
+                            <div class="custom-select-option" data-value="year">This Year</div>
+                            <div class="custom-select-option" data-value="all">All Time</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="analytics-period" value="month">
+                </div>
+
+                <div class="analytics-grid">
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>Income vs Expenses</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="income-expense-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card">
+                        <div class="card-header">
+                            <h3>Cash Flow Trend</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="trend-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card full-width">
+                        <div class="card-header">
+                            <h3>Spending by Category</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="category-chart"></canvas>
+                        </div>
+                    </div>
+
+                    <div class="card chart-card full-width">
+                        <div class="card-header">
+                            <h3>Monthly Comparison</h3>
+                        </div>
+                        <div class="chart-container">
+                            <canvas id="monthly-comparison-chart"></canvas>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Categories Tab -->
+            <section id="categories" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h1>Categories</h1>
+                        <p class="page-subtitle">Manage your transaction categories</p>
+                    </div>
+                    <div style="display: flex; gap: 0.75rem; align-items: center;">
+                        <button class="btn-primary" onclick="app.showAddCategoryModal()">
+                            <i class="fas fa-plus"></i> Add Category
+                        </button>
+                        <button class="btn-secondary" id="select-mode-btn" onclick="app.toggleSelectMode()">
+                            <i class="fas fa-check-square"></i> Select
+                        </button>
+                        <button class="btn-danger-outline" id="delete-selected-btn" onclick="app.deleteSelectedCategories()" disabled style="display: none;">
+                            <i class="fas fa-trash-alt"></i> Delete <span id="selected-count-text"></span>
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Category Groups -->
+                <div class="category-groups">
+                    <div class="category-group">
+                        <div class="category-group-header">
+                            <h3><i class="fas fa-arrow-circle-up" style="color: var(--success);"></i> Income Categories</h3>
+                        </div>
+                        <div class="categories-grid" id="income-categories-list"></div>
+                    </div>
+
+                    <div class="category-group">
+                        <div class="category-group-header">
+                            <h3><i class="fas fa-arrow-circle-down" style="color: var(--danger);"></i> Expense Categories</h3>
+                        </div>
+                        <div class="categories-grid" id="expense-categories-list"></div>
+                    </div>
+                </div>
+            </section>
+
+            <!-- Automation Page -->
+            <section id="automation" class="tab-content">
+                <div class="page-header">
+                    <div>
+                        <h1>Automation</h1>
+                        <p class="page-subtitle">Manage templates and recurring transactions</p>
+                    </div>
+                </div>
+
+                <!-- Templates Section -->
+                <div class="automation-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-file-alt"></i> Templates</h2>
+                        <p class="section-description">Quick templates for frequently used transactions</p>
+                    </div>
+                    <div class="templates-grid" id="templates-list">
+                        <!-- Templates will be populated here -->
+                    </div>
+                </div>
+
+                <!-- Recurring Transactions Section -->
+                <div class="automation-section">
+                    <div class="section-header">
+                        <h2><i class="fas fa-sync-alt"></i> Recurring Transactions</h2>
+                        <p class="section-description">Automatically scheduled transactions</p>
+                    </div>
+                    <div class="recurring-list" id="recurring-list">
+                        <!-- Recurring transactions will be populated here -->
+                    </div>
+                </div>
+            </section>
+        </main>
+    </div>
+
+    <!-- Budget Modal -->
+    <div id="budget-modal" class="modal">
+        <div class="modal-overlay" onclick="app.closeBudgetModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Set Monthly Budget</h3>
+                <button class="modal-close" onclick="app.closeBudgetModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="budget-form">
+                <div class="form-group">
+                    <label for="monthly-budget">Monthly Budget Amount</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">$</span>
+                        <input type="number" id="monthly-budget" step="0.01" min="0" required placeholder="2000.00">
+                    </div>
+                </div>
+                <button type="submit" class="btn-submit">Save Budget</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Transaction Modal -->
+    <div id="edit-modal" class="modal">
+        <div class="modal-overlay" onclick="app.closeEditModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Transaction</h3>
+                <button class="modal-close" onclick="app.closeEditModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="edit-form">
+                <input type="hidden" id="edit-id">
+                <input type="hidden" id="edit-type">
+                <div class="form-group">
+                    <label for="edit-amount">Amount</label>
+                    <div class="input-with-icon">
+                        <span class="input-icon">$</span>
+                        <input type="number" id="edit-amount" step="0.01" min="0" required>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-category">Category</label>
+                    <div class="custom-select" id="edit-category-select">
+                        <div class="custom-select-trigger">
+                            <span class="custom-select-placeholder">Select category</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="custom-select-options" id="edit-category-options">
+                            <!-- Options will be populated here -->
+                        </div>
+                    </div>
+                    <input type="hidden" id="edit-category" required>
+                </div>
+                <div class="form-group">
+                    <label for="edit-date">Date</label>
+                    <div class="custom-date-input" id="edit-date-picker">
+                        <input type="text" id="edit-date-display" readonly placeholder="Select date">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input type="hidden" id="edit-date" required>
+                        <div class="custom-calendar" id="edit-date-calendar">
+                            <div class="calendar-header">
+                                <h3 id="edit-date-month-year">May 2026</h3>
+                                <button type="button" class="calendar-nav-btn" id="edit-date-prev-month">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="calendar-nav-btn" id="edit-date-next-month">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <div class="calendar-weekday">Su</div>
+                                <div class="calendar-weekday">Mo</div>
+                                <div class="calendar-weekday">Tu</div>
+                                <div class="calendar-weekday">We</div>
+                                <div class="calendar-weekday">Th</div>
+                                <div class="calendar-weekday">Fr</div>
+                                <div class="calendar-weekday">Sa</div>
+                            </div>
+                            <div class="calendar-days" id="edit-date-calendar-days"></div>
+                            <div class="calendar-footer">
+                                <button type="button" id="edit-date-calendar-clear">Clear</button>
+                                <button type="button" id="edit-date-calendar-today">Today</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+                <div class="form-group">
+                    <label for="edit-description">Description</label>
+                    <input type="text" id="edit-description" required>
+                </div>
+                <button type="submit" class="btn-submit">Update Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Add Category Modal -->
+    <div id="add-category-modal" class="modal">
+        <div class="modal-overlay" onclick="app.closeAddCategoryModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Add Category</h3>
+                <button class="modal-close" onclick="app.closeAddCategoryModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="category-form">
+                <div class="form-group">
+                    <label for="category-name">Category Name</label>
+                    <input type="text" id="category-name" required placeholder="e.g., Groceries">
+                </div>
+
+                <div class="form-group">
+                    <label for="category-icon">Icon (Emoji)</label>
+                    <input type="text" id="category-icon" required placeholder="e.g., 🍔 🚗 🏠" value="⭕">
+                    <small style="color: #6b7280; font-size: 0.875rem;">Type any emoji as your category icon</small>
+                </div>
+
+                <div class="form-group">
+                    <label>Color</label>
+                    <div class="color-picker">
+                        <button type="button" class="color-option" data-color="#ef4444" style="background: #ef4444"></button>
+                        <button type="button" class="color-option" data-color="#f59e0b" style="background: #f59e0b"></button>
+                        <button type="button" class="color-option" data-color="#eab308" style="background: #eab308"></button>
+                        <button type="button" class="color-option" data-color="#84cc16" style="background: #84cc16"></button>
+                        <button type="button" class="color-option" data-color="#10b981" style="background: #10b981"></button>
+                        <button type="button" class="color-option" data-color="#14b8a6" style="background: #14b8a6"></button>
+                        <button type="button" class="color-option" data-color="#06b6d4" style="background: #06b6d4"></button>
+                        <button type="button" class="color-option" data-color="#3b82f6" style="background: #3b82f6"></button>
+                        <button type="button" class="color-option" data-color="#6366f1" style="background: #6366f1"></button>
+                        <button type="button" class="color-option" data-color="#8b5cf6" style="background: #8b5cf6"></button>
+                        <button type="button" class="color-option" data-color="#a855f7" style="background: #a855f7"></button>
+                        <button type="button" class="color-option" data-color="#ec4899" style="background: #ec4899"></button>
+                        <button type="button" class="color-option" data-color="#f43f5e" style="background: #f43f5e"></button>
+                        <button type="button" class="color-option" data-color="#64748b" style="background: #64748b"></button>
+                    </div>
+                    <input type="hidden" id="category-color" value="#6366f1">
+                </div>
+
+                <div class="form-group">
+                    <label for="category-type">Type</label>
+                    <div class="custom-select" id="category-type-select">
+                        <div class="custom-select-trigger">
+                            <span class="custom-select-value">Expense</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="custom-select-options">
+                            <div class="custom-select-option selected" data-value="expense">Expense</div>
+                            <div class="custom-select-option" data-value="income">Income</div>
+                            <div class="custom-select-option" data-value="both">Both</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="category-type" value="expense">
+                </div>
+                <button type="submit" class="btn-submit">Add Category</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Category Modal -->
+    <div id="edit-category-modal" class="modal">
+        <div class="modal-overlay" onclick="app.closeEditCategoryModal()"></div>
+        <div class="modal-content">
+            <div class="modal-header">
+                <h3>Edit Category</h3>
+                <button class="modal-close" onclick="app.closeEditCategoryModal()">
+                    <i class="fas fa-times"></i>
+                </button>
+            </div>
+            <form id="edit-category-form">
+                <input type="hidden" id="edit-category-id">
+                <div class="form-group">
+                    <label for="edit-category-name">Category Name</label>
+                    <input type="text" id="edit-category-name" required>
+                </div>
+
+                <div class="form-group">
+                    <label>Icon</label>
+                    <div class="icon-picker">
+                        <div class="icon-picker-selected" id="edit-icon-selected">
+                            <i class="fas fa-circle"></i>
+                        </div>
+                        <div class="icon-picker-grid">
+                            <button type="button" class="icon-option" data-icon="fa-utensils"><i class="fas fa-utensils"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-car"><i class="fas fa-car"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-shopping-bag"><i class="fas fa-shopping-bag"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-home"><i class="fas fa-home"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-heartbeat"><i class="fas fa-heartbeat"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-film"><i class="fas fa-film"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-plane"><i class="fas fa-plane"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-graduation-cap"><i class="fas fa-graduation-cap"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-coffee"><i class="fas fa-coffee"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-gamepad"><i class="fas fa-gamepad"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-dumbbell"><i class="fas fa-dumbbell"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-book"><i class="fas fa-book"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-gift"><i class="fas fa-gift"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-paw"><i class="fas fa-paw"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-music"><i class="fas fa-music"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-tools"><i class="fas fa-tools"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-money-bill-wave"><i class="fas fa-money-bill-wave"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-laptop-code"><i class="fas fa-laptop-code"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-chart-line"><i class="fas fa-chart-line"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-briefcase"><i class="fas fa-briefcase"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-file-invoice-dollar"><i class="fas fa-file-invoice-dollar"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-credit-card"><i class="fas fa-credit-card"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-piggy-bank"><i class="fas fa-piggy-bank"></i></button>
+                            <button type="button" class="icon-option" data-icon="fa-wallet"><i class="fas fa-wallet"></i></button>
+                        </div>
+                    </div>
+                    <input type="hidden" id="edit-category-icon">
+                </div>
+
+                <div class="form-group">
+                    <label>Color</label>
+                    <div class="color-picker">
+                        <button type="button" class="color-option" data-color="#ef4444" style="background: #ef4444"></button>
+                        <button type="button" class="color-option" data-color="#f59e0b" style="background: #f59e0b"></button>
+                        <button type="button" class="color-option" data-color="#eab308" style="background: #eab308"></button>
+                        <button type="button" class="color-option" data-color="#84cc16" style="background: #84cc16"></button>
+                        <button type="button" class="color-option" data-color="#10b981" style="background: #10b981"></button>
+                        <button type="button" class="color-option" data-color="#14b8a6" style="background: #14b8a6"></button>
+                        <button type="button" class="color-option" data-color="#06b6d4" style="background: #06b6d4"></button>
+                        <button type="button" class="color-option" data-color="#3b82f6" style="background: #3b82f6"></button>
+                        <button type="button" class="color-option" data-color="#6366f1" style="background: #6366f1"></button>
+                        <button type="button" class="color-option" data-color="#8b5cf6" style="background: #8b5cf6"></button>
+                        <button type="button" class="color-option" data-color="#a855f7" style="background: #a855f7"></button>
+                        <button type="button" class="color-option" data-color="#ec4899" style="background: #ec4899"></button>
+                        <button type="button" class="color-option" data-color="#f43f5e" style="background: #f43f5e"></button>
+                        <button type="button" class="color-option" data-color="#64748b" style="background: #64748b"></button>
+                    </div>
+                    <input type="hidden" id="edit-category-color">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-category-type">Type</label>
+                    <div class="custom-select" id="edit-category-type-select">
+                        <div class="custom-select-trigger">
+                            <span class="custom-select-value">Expense</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="custom-select-options">
+                            <div class="custom-select-option selected" data-value="expense">Expense</div>
+                            <div class="custom-select-option" data-value="income">Income</div>
+                            <div class="custom-select-option" data-value="both">Both</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="edit-category-type" value="expense">
+                </div>
+                <button type="submit" class="btn-submit">Update Category</button>
+            </form>
+        </div>
+    </div>
+
+    <!-- Edit Recurring Transaction Modal -->
+    <div id="edit-recurring-modal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>Edit Recurring Transaction</h2>
+                <button class="modal-close" onclick="app.closeModal('edit-recurring-modal')">&times;</button>
+            </div>
+            <form id="edit-recurring-form" onsubmit="app.updateRecurring(event)">
+                <input type="hidden" id="edit-recurring-id">
+
+                <div class="form-group">
+                    <label for="edit-recurring-type">Type</label>
+                    <div class="custom-select" id="edit-recurring-type-select">
+                        <div class="custom-select-trigger">
+                            <span class="custom-select-value">Expense</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="custom-select-options">
+                            <div class="custom-select-option selected" data-value="expense">Expense</div>
+                            <div class="custom-select-option" data-value="income">Income</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="edit-recurring-type" value="expense">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-recurring-amount">Amount</label>
+                    <input type="number" id="edit-recurring-amount" step="0.01" min="0" required>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-recurring-category">Category</label>
+                    <select id="edit-recurring-category" required>
+                        <!-- Categories will be populated dynamically -->
+                    </select>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-recurring-description">Description</label>
+                    <input type="text" id="edit-recurring-description">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-recurring-frequency">Frequency</label>
+                    <div class="custom-select" id="edit-recurring-frequency-select">
+                        <div class="custom-select-trigger">
+                            <span class="custom-select-value">Monthly</span>
+                            <i class="fas fa-chevron-down"></i>
+                        </div>
+                        <div class="custom-select-options">
+                            <div class="custom-select-option" data-value="daily">Daily</div>
+                            <div class="custom-select-option" data-value="weekly">Weekly</div>
+                            <div class="custom-select-option" data-value="biweekly">Bi-weekly</div>
+                            <div class="custom-select-option selected" data-value="monthly">Monthly</div>
+                            <div class="custom-select-option" data-value="yearly">Yearly</div>
+                        </div>
+                    </div>
+                    <input type="hidden" id="edit-recurring-frequency" value="monthly">
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-recurring-next-date">Next Date</label>
+                    <div class="custom-date-input" id="edit-recurring-next-date-picker">
+                        <input type="text" id="edit-recurring-next-date-display" readonly placeholder="Select next date">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input type="hidden" id="edit-recurring-next-date" required>
+                        <div class="custom-calendar" id="edit-recurring-next-date-calendar">
+                            <div class="calendar-header">
+                                <h3 id="edit-recurring-next-date-month-year">May 2026</h3>
+                                <button type="button" class="calendar-nav-btn" id="edit-recurring-next-date-prev-month">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="calendar-nav-btn" id="edit-recurring-next-date-next-month">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <div class="calendar-weekday">Su</div>
+                                <div class="calendar-weekday">Mo</div>
+                                <div class="calendar-weekday">Tu</div>
+                                <div class="calendar-weekday">We</div>
+                                <div class="calendar-weekday">Th</div>
+                                <div class="calendar-weekday">Fr</div>
+                                <div class="calendar-weekday">Sa</div>
+                            </div>
+                            <div class="calendar-days" id="edit-recurring-next-date-calendar-days"></div>
+                            <div class="calendar-footer">
+                                <button type="button" id="edit-recurring-next-date-calendar-clear">Clear</button>
+                                <button type="button" id="edit-recurring-next-date-calendar-today">Today</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <div class="form-group">
+                    <label for="edit-recurring-end-date">End Date (Optional)</label>
+                    <div class="custom-date-input" id="edit-recurring-end-date-picker">
+                        <input type="text" id="edit-recurring-end-date-display" readonly placeholder="Select end date">
+                        <i class="fas fa-calendar-alt"></i>
+                        <input type="hidden" id="edit-recurring-end-date">
+                        <div class="custom-calendar" id="edit-recurring-end-date-calendar">
+                            <div class="calendar-header">
+                                <h3 id="edit-recurring-end-date-month-year">May 2026</h3>
+                                <button type="button" class="calendar-nav-btn" id="edit-recurring-end-date-prev-month">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M19 12H5M12 19l-7-7 7-7"/>
+                                    </svg>
+                                </button>
+                                <button type="button" class="calendar-nav-btn" id="edit-recurring-end-date-next-month">
+                                    <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                        <path d="M5 12h14M12 5l7 7-7 7"/>
+                                    </svg>
+                                </button>
+                            </div>
+                            <div class="calendar-weekdays">
+                                <div class="calendar-weekday">Su</div>
+                                <div class="calendar-weekday">Mo</div>
+                                <div class="calendar-weekday">Tu</div>
+                                <div class="calendar-weekday">We</div>
+                                <div class="calendar-weekday">Th</div>
+                                <div class="calendar-weekday">Fr</div>
+                                <div class="calendar-weekday">Sa</div>
+                            </div>
+                            <div class="calendar-days" id="edit-recurring-end-date-calendar-days"></div>
+                            <div class="calendar-footer">
+                                <button type="button" id="edit-recurring-end-date-calendar-clear">Clear</button>
+                                <button type="button" id="edit-recurring-end-date-calendar-today">Today</button>
+                            </div>
+                        </div>
+                    </div>
+                </div>
+
+                <button type="submit" class="btn-submit">Update Recurring Transaction</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="https://cdn.jsdelivr.net/npm/chart.js@4.4.0/dist/chart.umd.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/xlsx/0.18.5/xlsx.full.min.js"></script>
+    <script src="app.js"></script>
+</body>
+</html>
